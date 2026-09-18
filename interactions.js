@@ -63,4 +63,53 @@
     }, {threshold:.12});
     document.querySelectorAll('.section-heading,.repo-card,.about,.details-grid').forEach(el=>reveal.observe(el));
   }
+  const galleryFigures = document.querySelectorAll('.work-gallery figure, .nus-gallery figure');
+  if (galleryFigures.length) {
+    const lightbox = document.createElement('dialog');
+    lightbox.className = 'photo-lightbox';
+    lightbox.setAttribute('aria-label', 'Enlarged photo');
+    lightbox.innerHTML = '<button type="button" class="photo-lightbox-close" aria-label="Close photo">×</button><img alt=""><p class="photo-lightbox-caption"></p>';
+    document.body.appendChild(lightbox);
+    const lbImg = lightbox.querySelector('img');
+    const lbCap = lightbox.querySelector('.photo-lightbox-caption');
+    const closeBtn = lightbox.querySelector('.photo-lightbox-close');
+    const openLightbox = figure => {
+      const img = figure.querySelector('img');
+      const caption = figure.querySelector('figcaption');
+      if (!img) return;
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt || '';
+      lbCap.textContent = caption ? caption.textContent.trim() : '';
+      if (typeof lightbox.showModal === 'function') lightbox.showModal();
+      else lightbox.setAttribute('open', '');
+      closeBtn.focus();
+    };
+    const closeLightbox = () => {
+      if (lightbox.open) lightbox.close();
+      lbImg.removeAttribute('src');
+      lbImg.alt = '';
+      lbCap.textContent = '';
+    };
+    galleryFigures.forEach(figure => {
+      const label = figure.querySelector('figcaption')?.textContent.trim() || 'photo';
+      figure.tabIndex = 0;
+      figure.setAttribute('role', 'button');
+      figure.setAttribute('aria-label', `View larger: ${label}`);
+      figure.addEventListener('click', () => openLightbox(figure));
+      figure.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        openLightbox(figure);
+      });
+    });
+    closeBtn.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', event => {
+      if (event.target === lightbox) closeLightbox();
+    });
+    lightbox.addEventListener('close', () => {
+      lbImg.removeAttribute('src');
+      lbImg.alt = '';
+      lbCap.textContent = '';
+    });
+  }
 })();
