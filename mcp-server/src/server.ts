@@ -3,7 +3,10 @@ import { z } from "zod";
 import { profile, workExperience, leadership, projects, repos, funFacts, faq } from "./data.js";
 
 export function createServer(): McpServer {
-  const server = new McpServer({ name: "nicolas-ramirez", version: "1.0.0" });
+  const server = new McpServer(
+    { name: "nicolas-ramirez", version: "1.0.0" },
+    { maxToolInputElements: 20 }
+  );
 
   server.registerTool(
     "get_profile",
@@ -61,9 +64,10 @@ export function createServer(): McpServer {
       const project = projects.find((p) => p.slug === slug.toLowerCase());
       if (!project) {
         const available = projects.map((p) => p.slug).join(", ");
+        const safeSlug = slug.slice(0, 40);
         return {
           content: [
-            { type: "text", text: `No project found for slug "${slug}". Available slugs: ${available}` },
+            { type: "text", text: `No project found for slug "${safeSlug}". Available slugs: ${available}` },
           ],
           isError: true,
         };
